@@ -1272,8 +1272,13 @@ gst_v4l2_video_dec_handle_frame (GstVideoDecoder * decoder,
 
     /* Only wait for source change if the formats supports it */
     /* No need to wait for source change after seek */
+    /* For VC1 Annex L format, amphion VPU does not report
+     * support source change but actually need to wait for it.
+     */
     if (!GST_V4L2_IS_ACTIVE (self->v4l2capture) && !seek &&
-        self->v4l2output->fmtdesc->flags & V4L2_FMT_FLAG_DYN_RESOLUTION) {
+        ((self->v4l2output->fmtdesc->flags & V4L2_FMT_FLAG_DYN_RESOLUTION) ||
+        (self->v4l2output->is_amphion &&
+        self->v4l2output->fmtdesc->pixelformat == V4L2_PIX_FMT_VC1_ANNEX_L))) {
       gst_v4l2_object_unlock_stop (self->v4l2capture);
       self->wait_for_source_change = TRUE;
     }
