@@ -684,13 +684,18 @@ use_acquired_caps:
   cpool = gst_v4l2_object_get_buffer_pool (self->v4l2capture);
   gst_v4l2_buffer_pool_enable_resolution_change (GST_V4L2_BUFFER_POOL (cpool));
 
-  if (self->v4l2capture->enable_hdr) {
+  if (self->v4l2output->enable_hdr || self->v4l2capture->enable_hdr) {
+    unsigned int xfer_func;
+
+    if (V4L2_TYPE_IS_MULTIPLANAR (self->v4l2capture->type))
+      xfer_func = self->v4l2capture->format.fmt.pix_mp.xfer_func;
+    else
+      xfer_func = self->v4l2capture->format.fmt.pix.xfer_func;
+
     GST_INFO_OBJECT (self, "Start to query hdr10 info");
     get_hdr10_meta (self->v4l2capture, &hdr_cll, &hdr_mastering);
-    if ((self->v4l2capture->format.fmt.pix.xfer_func == V4L2_XFER_FUNC_SMPTE2084
-            || self->v4l2capture->format.fmt.pix.xfer_func ==
-            V4L2_XFER_FUNC_HLG)
-        && info.vinfo.finfo->format == GST_VIDEO_FORMAT_NV12_10LE40) {
+    if ((xfer_func == V4L2_XFER_FUNC_SMPTE2084
+            || xfer_func == V4L2_XFER_FUNC_HLG)) {
       GstVideoMasteringDisplayInfo minfo;
       GstVideoContentLightLevel cll;
       minfo.display_primaries[0].x = hdr_mastering.display_primaries_x[2];

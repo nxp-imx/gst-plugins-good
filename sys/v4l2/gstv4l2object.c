@@ -4516,6 +4516,8 @@ gst_v4l2_object_set_format_full (GstV4l2Object * v4l2object, GstCaps * caps,
           GST_WARNING_OBJECT (v4l2object->dbg_obj,
               "Failed to set HDR10 metadata, err: %s", g_strerror (errno));
         }
+      } else {
+        v4l2object->enable_hdr = TRUE;
       }
     }
   }
